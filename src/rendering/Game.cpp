@@ -10,9 +10,9 @@
 
 Game::Game()
     : window(sf::VideoMode(sf::Vector2u(3072, 1920)), "Steering Behaviors")
-    , vehicle1(sf::Vector2f(200, 600))
-    , vehicle2(sf::Vector2f(200, 1300))
-    , vehicle3(sf::Vector2f(1500, 1700))
+    , vehicle1(sf::Vector2f(100, 600))
+    , vehicle2(sf::Vector2f(300, 960))
+    , vehicle3(sf::Vector2f(100, 1320))
     , patrolPath_(std::vector<sf::Vector2f> {{1200.f, 700.f},
       {1900.f, 700.f},
       {1900.f, 1200.f},
@@ -28,7 +28,12 @@ Game::Game()
     vehicle2.steeringBehaviors.setPath(&patrolPath_);
 
     // path following demo: slower so it turns tighter at the corners
-    vehicle2.maxSpeed = 150.0f;
+    // vehicle2.maxSpeed = 150.0f;
+
+    // offset pursuit demo: follower needs to be faster than the leader to keep up
+    vehicle1.maxSpeed = 150.0f;
+    vehicle2.maxSpeed = 100.0f;
+    vehicle3.maxSpeed = 150.0f;
 
     // spawnObstacles(3);
 
@@ -141,8 +146,26 @@ void Game::update()
 
     /** Path Following **/
     // vehicle2 has patrolPath_ set in the constructor
-    sf::Vector2f pathForce2 = vehicle2.steeringBehaviors.followPath();
-    vehicle2.update(dt, pathForce2, window.getSize());
+    // sf::Vector2f pathForce2 = vehicle2.steeringBehaviors.followPath();
+    // vehicle2.update(dt, pathForce2, window.getSize());
+
+    /** Offset Pursuit **/
+    // vehicle2 is the leader and flies straight left to right along y = 960
+    // sf::Vector2f leaderForce = vehicle2.steeringBehaviors.followPath();
+    // sf::Vector2f leaderForce = vehicle2.steeringBehaviors.wander();
+    sf::Vector2f leaderForce = vehicle2.steeringBehaviors.seek(sf::Vector2f(vehicle2.position.x + 300.0f, 960.0f));
+    vehicle2.update(dt, leaderForce, window.getSize());
+
+    // wingmen: a little behind the leader, one on each side
+    // (local space: x = forward/back, y = side)
+    sf::Vector2f leftOffset(-150.f, -150.f);
+    sf::Vector2f rightOffset(-150.f, 150.f);
+
+    sf::Vector2f leftWingForce = vehicle1.steeringBehaviors.offsetPursuit(vehicle2, leftOffset);
+    vehicle1.update(dt, leftWingForce, window.getSize());
+
+    sf::Vector2f rightWingForce = vehicle3.steeringBehaviors.offsetPursuit(vehicle2, rightOffset);
+    vehicle3.update(dt, rightWingForce, window.getSize());
 
     /** Flocking **/
     // sf::Vector2f flockForce1 = vehicle1.steeringBehaviors.flock(vehicles_);
@@ -158,19 +181,19 @@ void Game::update()
 void Game::render()
 {
     window.clear(sf::Color::Black);
-    // vehicle1.render(window);
+    vehicle1.render(window);
     vehicle2.render(window);
-    // vehicle3.render(window);
+    vehicle3.render(window);
 
     // draw patrol path waypoints
-    for (const auto& point : patrolPath_.waypoints_)
-    {
-        sf::CircleShape marker(8.f);
-        marker.setFillColor(sf::Color::Red);
-        marker.setOrigin(sf::Vector2f(8.f, 8.f)); // center the circle on the point
-        marker.setPosition(point);
-        window.draw(marker);
-    }
+    // for (const auto& point : patrolPath_.waypoints_)
+    // {
+    //     sf::CircleShape marker(8.f);
+    //     marker.setFillColor(sf::Color::Red);
+    //     marker.setOrigin(sf::Vector2f(8.f, 8.f)); // center the circle on the point
+    //     marker.setPosition(point);
+    //     window.draw(marker);
+    // }
 
     // drawing obst
     // for (const auto& obstacle : obstacles)
