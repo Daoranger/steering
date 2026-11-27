@@ -10,8 +10,8 @@
 
 Game::Game()
     : window(sf::VideoMode(sf::Vector2u(3072, 1920)), "Steering Behaviors")
-    , vehicle1(sf::Vector2f(1400, 900))
-    , vehicle2(sf::Vector2f(1500, 950))
+    , vehicle1(sf::Vector2f(700, 900))
+    , vehicle2(sf::Vector2f(1500, 1500))
     , vehicle3(sf::Vector2f(1450, 1000))
     , patrolPath_(std::vector<sf::Vector2f> {{1200.f, 700.f},
       {1900.f, 700.f},
@@ -77,8 +77,34 @@ void Game::update()
     float dt = clock.restart().asSeconds();
     sf::Vector2f target = sf::Vector2f(sf::Mouse::getPosition(window));
 
+    /** Seek **/
     sf::Vector2f seekForce1 = vehicle1.steeringBehaviors.seek(target);
-    vehicle1.update(dt, seekForce1, window.getSize());
+    // vehicle1.update(dt, seekForce1, window.getSize());
+
+    /** Flee **/
+    // sf::Vector2f fleeForce1 = vehicle1.steeringBehaviors.flee(target);
+    // vehicle1.update(dt, fleeForce1, window.getSize());
+
+    // /** Arrival **/
+    // sf::Vector2f arrivalForce1 = vehicle1.steeringBehaviors.arrive(target);
+    // vehicle1.update(dt, arrivalForce1, window.getSize());
+
+    /** Pursuit and Evade **/
+    // sf::Vector2f pursuitForce1 = vehicle1.steeringBehaviors.pursuit(vehicle2);
+    // vehicle1.update(dt, pursuitForce1, window.getSize());
+
+    /** Wander **/
+    // sf::Vector2f wanderForce1 = vehicle1.steeringBehaviors.wander();
+    // vehicle1.update(dt, wanderForce1, window.getSize());
+
+    /** Wall Avoidance **/
+    // sf::Vector2f wallAvoidanceForce1 = vehicle1.steeringBehaviors.wallAvoidance(walls);
+    // vehicle1.update(dt, wallAvoidanceForce1 + seekForce1, window.getSize());
+
+    /** Obstacles Avoidance **/
+    sf::Vector2f obstacleAvoidanceForce1 = vehicle1.steeringBehaviors.obstacleAvoidance(obstacles);
+    vehicle1.update(dt, obstacleAvoidanceForce1 + seekForce1, window.getSize());
+
 
     // sf::Vector2f flockForce1 = vehicle1.steeringBehaviors.flock(vehicles_);
     // vehicle1.update(dt, flockForce1, window.getSize());
@@ -94,7 +120,7 @@ void Game::render()
 {
     window.clear(sf::Color::Black);
     vehicle1.render(window);
-    // vehicle2.render(window);
+    //vehicle2.render(window);
     // vehicle3.render(window);
 
     // draw patrol path waypoints
@@ -108,10 +134,10 @@ void Game::render()
     // }
 
     // drawing obst
-    // for (const auto& obstacle : obstacles)
-    // {
-    //     obstacle->render(window);
-    // }
+    for (const auto& obstacle : obstacles)
+    {
+        obstacle->render(window);
+    }
 
 
     // for (auto& wall : walls)
@@ -124,7 +150,7 @@ void Game::render()
 
 void Game::spawnObstacles(int amount)
 {
-    for (int i = 0; i < 1; i++)
+    for (int i = 0; i < amount; i++)
     {
         auto obstacle = std::make_unique<Obstacle>(randomInRange(50.0f, 200.0f));
         float posX = randomInRange(0, 1920);
