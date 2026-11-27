@@ -22,9 +22,9 @@ Game::Game()
     vehicles_ = {&vehicle1, &vehicle2, &vehicle3};
 
     // interpose demo: A and B cruise slower so the interposer can catch up
-    vehicle1.maxSpeed = 100.0f;
-    vehicle2.maxSpeed = 100.0f;
-    vehicle3.maxSpeed = 120.0f;
+    // vehicle1.maxSpeed = 100.0f;
+    // vehicle2.maxSpeed = 100.0f;
+    // vehicle3.maxSpeed = 120.0f;
     vehicle2.steeringBehaviors.setPath(&patrolPath_);
 
     spawnObstacles(3);
@@ -99,8 +99,8 @@ void Game::update()
     // vehicle1.update(dt, pursuitForce1, window.getSize());
 
     /** Wander **/
-    // sf::Vector2f wanderForce1 = vehicle1.steeringBehaviors.wander();
-    // vehicle1.update(dt, wanderForce1, window.getSize());
+    sf::Vector2f wanderForce1 = vehicle1.steeringBehaviors.wander();
+    vehicle1.update(dt, wanderForce1, window.getSize());
 
     /** Wall Avoidance **/
     // sf::Vector2f wallAvoidanceForce1 = vehicle1.steeringBehaviors.wallAvoidance(walls);
@@ -113,16 +113,15 @@ void Game::update()
     /** Interpose **/
     // vehicle1 and vehicle2 fly parallel, left to right, each on its own fixed lane (y)
     // seeking a point a bit ahead on the same lane keeps them flying straight
-    sf::Vector2f laneForceA = vehicle1.steeringBehaviors.seek(sf::Vector2f(vehicle1.position.x + 300.0f, 600.0f));
-    vehicle1.update(dt, laneForceA, window.getSize());
-
-    sf::Vector2f laneForceB = vehicle2.steeringBehaviors.seek(sf::Vector2f(vehicle2.position.x + 300.0f, 1300.0f));
-    vehicle2.update(dt, laneForceB, window.getSize());
-
-    // vehicle3 tries to stay between them
-
-    sf::Vector2f interposeForce3 = vehicle3.steeringBehaviors.interpose(vehicle1, vehicle2);
-    vehicle3.update(dt, interposeForce3, window.getSize());
+    // sf::Vector2f laneForceA = vehicle1.steeringBehaviors.seek(sf::Vector2f(vehicle1.position.x + 300.0f, 600.0f));
+    // vehicle1.update(dt, laneForceA, window.getSize());
+    //
+    // sf::Vector2f laneForceB = vehicle2.steeringBehaviors.seek(sf::Vector2f(vehicle2.position.x + 300.0f, 1300.0f));
+    // vehicle2.update(dt, laneForceB, window.getSize());
+    //
+    // // vehicle3 tries to stay between them
+    // sf::Vector2f interposeForce3 = vehicle3.steeringBehaviors.interpose(vehicle1, vehicle2);
+    // vehicle3.update(dt, interposeForce3, window.getSize());
 
     /** Flocking **/
     // sf::Vector2f flockForce1 = vehicle1.steeringBehaviors.flock(vehicles_);
@@ -139,8 +138,8 @@ void Game::render()
 {
     window.clear(sf::Color::Black);
     vehicle1.render(window);
-    vehicle2.render(window);
-    vehicle3.render(window);
+    // vehicle2.render(window);
+    // vehicle3.render(window);
 
     // draw patrol path waypoints
     // for (const auto& point : patrolPath_.waypoints_)
