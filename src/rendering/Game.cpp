@@ -4,6 +4,7 @@
 
 #include "Game.h"
 
+#include <cmath>
 #include <iostream>
 
 #include "SFML/Graphics/CircleShape.hpp"
@@ -34,6 +35,9 @@ Game::Game()
     vehicle1.maxSpeed = 150.0f;
     vehicle2.maxSpeed = 100.0f;
     vehicle3.maxSpeed = 150.0f;
+
+    // big flock demo
+    spawnFlock(40);
 
     // spawnObstacles(3);
 
@@ -153,19 +157,30 @@ void Game::update()
     // vehicle2 is the leader and flies straight left to right along y = 960
     // sf::Vector2f leaderForce = vehicle2.steeringBehaviors.followPath();
     // sf::Vector2f leaderForce = vehicle2.steeringBehaviors.wander();
-    sf::Vector2f leaderForce = vehicle2.steeringBehaviors.seek(sf::Vector2f(vehicle2.position.x + 300.0f, 960.0f));
-    vehicle2.update(dt, leaderForce, window.getSize());
+    // sf::Vector2f leaderForce = vehicle2.steeringBehaviors.seek(sf::Vector2f(vehicle2.position.x + 300.0f, 960.0f));
+    // vehicle2.update(dt, leaderForce, window.getSize());
+    //
+    // // wingmen: a little behind the leader, one on each side
+    // // (local space: x = forward/back, y = side)
+    // sf::Vector2f leftOffset(-150.f, -150.f);
+    // sf::Vector2f rightOffset(-150.f, 150.f);
+    //
+    // sf::Vector2f leftWingForce = vehicle1.steeringBehaviors.offsetPursuit(vehicle2, leftOffset);
+    // vehicle1.update(dt, leftWingForce, window.getSize());
+    //
+    // sf::Vector2f rightWingForce = vehicle3.steeringBehaviors.offsetPursuit(vehicle2, rightOffset);
+    // vehicle3.update(dt, rightWingForce, window.getSize());
 
-    // wingmen: a little behind the leader, one on each side
-    // (local space: x = forward/back, y = side)
-    sf::Vector2f leftOffset(-150.f, -150.f);
-    sf::Vector2f rightOffset(-150.f, 150.f);
+    /** Big Flock **/
+    // compute every force first, then move everyone,
+    // so no vehicle reacts to a neighbor that already moved this frame
+    std::vector<sf::Vector2f> flockForces;
+    flockForces.reserve(flockPtrs_.size());
+    for (Vehicle* v : flockPtrs_)
+        flockForces.push_back(v->steeringBehaviors.flock(flockPtrs_));
 
-    sf::Vector2f leftWingForce = vehicle1.steeringBehaviors.offsetPursuit(vehicle2, leftOffset);
-    vehicle1.update(dt, leftWingForce, window.getSize());
-
-    sf::Vector2f rightWingForce = vehicle3.steeringBehaviors.offsetPursuit(vehicle2, rightOffset);
-    vehicle3.update(dt, rightWingForce, window.getSize());
+    for (std::size_t i = 0; i < flockPtrs_.size(); ++i)
+        flockPtrs_[i]->update(dt, flockForces[i], window.getSize());
 
     /** Flocking **/
     // sf::Vector2f flockForce1 = vehicle1.steeringBehaviors.flock(vehicles_);
@@ -181,9 +196,13 @@ void Game::update()
 void Game::render()
 {
     window.clear(sf::Color::Black);
-    vehicle1.render(window);
-    vehicle2.render(window);
-    vehicle3.render(window);
+    // vehicle1.render(window);
+    // vehicle2.render(window);
+    // vehicle3.render(window);
+
+    // big flock demo
+    for (Vehicle* v : flockPtrs_)
+        v->render(window);
 
     // draw patrol path waypoints
     // for (const auto& point : patrolPath_.waypoints_)
@@ -208,6 +227,34 @@ void Game::render()
     // }
 
     window.display();
+}
+
+void Game::spawnFlock(int amount)
+{
+    sf::Vector2u size = window.getSize();
+
+    for (int i = 0; i < amount; ++i)
+    {
+        sf::Vector2f pos(randomInRange(0.0f, static_cast<float>(size.x)),
+                         randomInRange(0.0f, static_cast<float>(size.y)));
+        auto v = std::make_unique<Vehicle>(pos);
+
+        // slower so they don't zip across the screen and wrap before you can see the flocking
+        v->maxSpeed = 150.0f;
+
+        // start moving in a random direction so they don't all sit still at first
+        float angle = randomInRange(0.0f, 6.2831853f);
+        v->velocity = sf::Vector2f(std::cos(angle), std::sin(angle)) * (v->maxSpeed * 0.5f);
+
+        // flock tuning (defaults are tuned for 3 vehicles)
+        v->steeringBehaviors.neighborRadius = 400.0f;   // see more neighbors so groups actually form
+        v->steeringBehaviors.cohesionWeight = 1.0f;     // pull toward the group harder (was 0.4)
+        v->steeringBehaviors.alignmentWeight = 40.0f;   // turn together more, school-like (was 15)
+        v->steeringBehaviors.separationWeight = 4000.0f; // push apart harder so the clump doesn't overlap (was 2000)
+
+        flockPtrs_.push_back(v.get());
+        flock_.push_back(std::move(v));
+    }
 }
 
 void Game::spawnObstacles(int amount)

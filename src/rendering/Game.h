@@ -34,6 +34,11 @@ private:
     std::vector<std::unique_ptr<Wall>> walls;
     Path patrolPath_;
     std::vector<Vehicle*> vehicles_;
+
+    // big flock demo
+    void spawnFlock(int amount);
+    std::vector<std::unique_ptr<Vehicle>> flock_;  // owns the vehicles (Vehicle can't be copied/moved safely)
+    std::vector<Vehicle*> flockPtrs_;              // what flock() takes
 };
 
 #endif //STEERINGBEHAVIORS_GAME_H
