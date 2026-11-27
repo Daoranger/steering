@@ -10,9 +10,9 @@
 
 Game::Game()
     : window(sf::VideoMode(sf::Vector2u(3072, 1920)), "Steering Behaviors")
-    , vehicle1(sf::Vector2f(700, 900))
-    , vehicle2(sf::Vector2f(1500, 1500))
-    , vehicle3(sf::Vector2f(1450, 1000))
+    , vehicle1(sf::Vector2f(200, 600))
+    , vehicle2(sf::Vector2f(200, 1300))
+    , vehicle3(sf::Vector2f(1500, 1700))
     , patrolPath_(std::vector<sf::Vector2f> {{1200.f, 700.f},
       {1900.f, 700.f},
       {1900.f, 1200.f},
@@ -20,6 +20,11 @@ Game::Game()
 {
 
     vehicles_ = {&vehicle1, &vehicle2, &vehicle3};
+
+    // interpose demo: A and B cruise slower so the interposer can catch up
+    vehicle1.maxSpeed = 100.0f;
+    vehicle2.maxSpeed = 100.0f;
+    vehicle3.maxSpeed = 120.0f;
     vehicle2.steeringBehaviors.setPath(&patrolPath_);
 
     spawnObstacles(3);
@@ -106,12 +111,15 @@ void Game::update()
     // vehicle1.update(dt, obstacleAvoidanceForce1 + seekForce1, window.getSize());
 
     /** Interpose **/
-    // vehicle1 and vehicle2 wander around, vehicle3 tries to stay between them
-    sf::Vector2f wanderForceA = vehicle1.steeringBehaviors.wander();
-    vehicle1.update(dt, wanderForceA, window.getSize());
+    // vehicle1 and vehicle2 fly parallel, left to right, each on its own fixed lane (y)
+    // seeking a point a bit ahead on the same lane keeps them flying straight
+    sf::Vector2f laneForceA = vehicle1.steeringBehaviors.seek(sf::Vector2f(vehicle1.position.x + 300.0f, 600.0f));
+    vehicle1.update(dt, laneForceA, window.getSize());
 
-    sf::Vector2f wanderForceB = vehicle2.steeringBehaviors.wander();
-    vehicle2.update(dt, wanderForceB, window.getSize());
+    sf::Vector2f laneForceB = vehicle2.steeringBehaviors.seek(sf::Vector2f(vehicle2.position.x + 300.0f, 1300.0f));
+    vehicle2.update(dt, laneForceB, window.getSize());
+
+    // vehicle3 tries to stay between them
 
     sf::Vector2f interposeForce3 = vehicle3.steeringBehaviors.interpose(vehicle1, vehicle2);
     vehicle3.update(dt, interposeForce3, window.getSize());
@@ -131,18 +139,18 @@ void Game::render()
 {
     window.clear(sf::Color::Black);
     vehicle1.render(window);
-    //vehicle2.render(window);
-    // vehicle3.render(window);
+    vehicle2.render(window);
+    vehicle3.render(window);
 
     // draw patrol path waypoints
-    for (const auto& point : patrolPath_.waypoints_)
-    {
-        sf::CircleShape marker(8.f);
-        marker.setFillColor(sf::Color::Red);
-        marker.setOrigin(sf::Vector2f(8.f, 8.f)); // center the circle on the point
-        marker.setPosition(point);
-        window.draw(marker);
-    }
+    // for (const auto& point : patrolPath_.waypoints_)
+    // {
+    //     sf::CircleShape marker(8.f);
+    //     marker.setFillColor(sf::Color::Red);
+    //     marker.setOrigin(sf::Vector2f(8.f, 8.f)); // center the circle on the point
+    //     marker.setPosition(point);
+    //     window.draw(marker);
+    // }
 
     // drawing obst
     // for (const auto& obstacle : obstacles)

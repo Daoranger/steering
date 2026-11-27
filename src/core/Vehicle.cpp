@@ -83,28 +83,28 @@ void Vehicle::render(sf::RenderWindow& window)
 
     // DEBUG FOR WANDER
 
-    // sf::CircleShape circle(steeringBehaviors.wanderRadius);
-    // sf::Vector2f circleCenter = position + heading() * steeringBehaviors.wanderDistance;
-    // circle.setOrigin({steeringBehaviors.wanderRadius, steeringBehaviors.wanderRadius});
-    // circle.setPosition(circleCenter);
-    // circle.setFillColor(sf::Color::Transparent);
-    // circle.setOutlineColor(sf::Color::Yellow);
-    // circle.setOutlineThickness(1.f);
-    // window.draw(circle);
-    //
-    // // debug: draw small jitter circle, centered at the wander target's world position
-    // sf::Vector2f wanderTargetLocal = steeringBehaviors.wanderTarget + sf::Vector2f(steeringBehaviors.wanderDistance, 0);
-    // sf::Vector2f wanderTargetWorld = position
-    //     + heading() * wanderTargetLocal.x
-    //     + side() * wanderTargetLocal.y;
-    //
-    // sf::CircleShape jitterCircle(steeringBehaviors.wanderJitter);
-    // jitterCircle.setOrigin({steeringBehaviors.wanderJitter, steeringBehaviors.wanderJitter});
-    // jitterCircle.setPosition(wanderTargetWorld);
-    // jitterCircle.setFillColor(sf::Color::Transparent);
-    // jitterCircle.setOutlineColor(sf::Color::Cyan);
-    // jitterCircle.setOutlineThickness(1.f);
-    // window.draw(jitterCircle);
+    sf::CircleShape circle(steeringBehaviors.wanderRadius);
+    sf::Vector2f circleCenter = position + heading() * steeringBehaviors.wanderDistance;
+    circle.setOrigin({steeringBehaviors.wanderRadius, steeringBehaviors.wanderRadius});
+    circle.setPosition(circleCenter);
+    circle.setFillColor(sf::Color::Transparent);
+    circle.setOutlineColor(sf::Color::Yellow);
+    circle.setOutlineThickness(1.f);
+    window.draw(circle);
+
+    // debug: draw small jitter circle, centered at the wander target's world position
+    sf::Vector2f wanderTargetLocal = steeringBehaviors.wanderTarget + sf::Vector2f(steeringBehaviors.wanderDistance, 0);
+    sf::Vector2f wanderTargetWorld = position
+        + heading() * wanderTargetLocal.x
+        + side() * wanderTargetLocal.y;
+
+    sf::CircleShape jitterCircle(steeringBehaviors.wanderJitter);
+    jitterCircle.setOrigin({steeringBehaviors.wanderJitter, steeringBehaviors.wanderJitter});
+    jitterCircle.setPosition(wanderTargetWorld);
+    jitterCircle.setFillColor(sf::Color::Transparent);
+    jitterCircle.setOutlineColor(sf::Color::Cyan);
+    jitterCircle.setOutlineThickness(1.f);
+    window.draw(jitterCircle);
 
     // DEBUG: feelers
     for (auto& feelerEnd : steeringBehaviors.feelers)
