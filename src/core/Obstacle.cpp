@@ -21,13 +21,14 @@ void Obstacle::render(sf::RenderWindow& window)
     circle.setOutlineColor(sf::Color::White);
     window.draw(circle);
 
-    sf::CircleShape collision(collision_radius_);
-    collision.setOrigin(sf::Vector2f(collision_radius_, collision_radius_));
-    collision.setPosition(position_);
-    collision.setFillColor(sf::Color::Transparent);
-    collision.setOutlineColor(sf::Color::White);
-    collision.setOutlineThickness(3.0f);
-    window.draw(collision);
+    // DEBUG: obstacle collision circle
+    // sf::CircleShape collision(collision_radius_);
+    // collision.setOrigin(sf::Vector2f(collision_radius_, collision_radius_));
+    // collision.setPosition(position_);
+    // collision.setFillColor(sf::Color::Transparent);
+    // collision.setOutlineColor(sf::Color::White);
+    // collision.setOutlineThickness(3.0f);
+    // window.draw(collision);
 }
 
 void Obstacle::setPosition(sf::Vector2f pos)

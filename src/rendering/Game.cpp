@@ -27,7 +27,12 @@ Game::Game()
     // vehicle3.maxSpeed = 120.0f;
     vehicle2.steeringBehaviors.setPath(&patrolPath_);
 
-    spawnObstacles(3);
+    // spawnObstacles(3);
+
+    // hide demo: one big obstacle in the middle of the window
+    auto bigObstacle = std::make_unique<Obstacle>(200.0f);
+    bigObstacle->setPosition(sf::Vector2f(1536.0f, 960.0f));
+    obstacles.push_back(std::move(bigObstacle));
 
     walls.push_back(std::make_unique<Wall>(
     sf::Vector2f(1200.0f, 700.0f),
@@ -99,8 +104,8 @@ void Game::update()
     // vehicle1.update(dt, pursuitForce1, window.getSize());
 
     /** Wander **/
-    sf::Vector2f wanderForce1 = vehicle1.steeringBehaviors.wander();
-    vehicle1.update(dt, wanderForce1, window.getSize());
+    // sf::Vector2f wanderForce1 = vehicle1.steeringBehaviors.wander();
+    // vehicle1.update(dt, wanderForce1, window.getSize());
 
     /** Wall Avoidance **/
     // sf::Vector2f wallAvoidanceForce1 = vehicle1.steeringBehaviors.wallAvoidance(walls);
@@ -123,6 +128,14 @@ void Game::update()
     // sf::Vector2f interposeForce3 = vehicle3.steeringBehaviors.interpose(vehicle1, vehicle2);
     // vehicle3.update(dt, interposeForce3, window.getSize());
 
+    /** Hide **/
+    // vehicle2 is the hunter and follows the mouse, vehicle1 hides from it behind obstacles
+    sf::Vector2f hunterForce = vehicle2.steeringBehaviors.seek(target);
+    vehicle2.update(dt, hunterForce, window.getSize());
+
+    sf::Vector2f hideForce1 = vehicle1.steeringBehaviors.hide(vehicle2, obstacles);
+    vehicle1.update(dt, hideForce1, window.getSize());
+
     /** Flocking **/
     // sf::Vector2f flockForce1 = vehicle1.steeringBehaviors.flock(vehicles_);
     // vehicle1.update(dt, flockForce1, window.getSize());
@@ -138,7 +151,7 @@ void Game::render()
 {
     window.clear(sf::Color::Black);
     vehicle1.render(window);
-    // vehicle2.render(window);
+    vehicle2.render(window);
     // vehicle3.render(window);
 
     // draw patrol path waypoints
@@ -152,10 +165,10 @@ void Game::render()
     // }
 
     // drawing obst
-    // for (const auto& obstacle : obstacles)
-    // {
-    //     obstacle->render(window);
-    // }
+    for (const auto& obstacle : obstacles)
+    {
+        obstacle->render(window);
+    }
 
 
     // for (auto& wall : walls)
