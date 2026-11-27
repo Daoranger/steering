@@ -77,22 +77,25 @@ void Game::update()
     float dt = clock.restart().asSeconds();
     sf::Vector2f target = sf::Vector2f(sf::Mouse::getPosition(window));
 
-    sf::Vector2f flockForce1 = vehicle1.steeringBehaviors.flock(vehicles_);
-    vehicle1.update(dt, flockForce1, window.getSize());
+    sf::Vector2f seekForce1 = vehicle1.steeringBehaviors.seek(target);
+    vehicle1.update(dt, seekForce1, window.getSize());
 
-    sf::Vector2f flockForce2 = vehicle2.steeringBehaviors.flock(vehicles_);
-    vehicle2.update(dt, flockForce2, window.getSize());
-
-    sf::Vector2f flockForce3 = vehicle3.steeringBehaviors.flock(vehicles_);
-    vehicle3.update(dt, flockForce3, window.getSize());
+    // sf::Vector2f flockForce1 = vehicle1.steeringBehaviors.flock(vehicles_);
+    // vehicle1.update(dt, flockForce1, window.getSize());
+    //
+    // sf::Vector2f flockForce2 = vehicle2.steeringBehaviors.flock(vehicles_);
+    // vehicle2.update(dt, flockForce2, window.getSize());
+    //
+    // sf::Vector2f flockForce3 = vehicle3.steeringBehaviors.flock(vehicles_);
+    // vehicle3.update(dt, flockForce3, window.getSize());
 }
 
 void Game::render()
 {
     window.clear(sf::Color::Black);
     vehicle1.render(window);
-    vehicle2.render(window);
-    vehicle3.render(window);
+    // vehicle2.render(window);
+    // vehicle3.render(window);
 
     // draw patrol path waypoints
     // for (const auto& point : patrolPath_.waypoints_)
